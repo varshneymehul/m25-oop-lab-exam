@@ -13,7 +13,7 @@ import java.util.Queue;
 import java.util.HashMap;
 
 enum SeatStatus {
-  AVAILABLE, BOOKED, CANCELLED
+  AVAILABLE, BOOKED
 }
 
 enum RequestStatus {
@@ -54,7 +54,7 @@ class Student {
 class Seat {
   private int seatNumber;
   private SeatStatus status;
-  private Student bookedBy;  // null if AVAILABLE or CANCELLED
+  private Student bookedBy;  // null if AVAILABLE
 
   public Seat(int seatNumber) {
     this.seatNumber = seatNumber;
@@ -113,7 +113,7 @@ public class TheaterBookingService {
    * Student Task 1: Constructor for TheaterBookingService
    * 
    * This constructor initializes the theater booking service with the specified number of seats.
-   * - Initialize the seats list as a new ArrayList
+   * - Initialize the seats list as a new ArrayList 
    * - Initialize the seatMap as a new HashMap
    * - Initialize the pendingRequests queue as a new LinkedList
    * - Initialize the lock as a new Object (for synchronization)
@@ -123,12 +123,11 @@ public class TheaterBookingService {
    *   - Add the seat to the seats list
    *   - Add the seat to the seatMap with key i (seat number) and value the Seat object
    * 
-   * Expected Time for completion: 8 minutes
+   * Expected Time for completion: 10 minutes
    * [Total 10 marks]
-   * 2 marks for successful compilation of this constructor (awarded only if the constructor is correctly implemented completely and logically)
-   * 2 marks for correct initialization of data structures (seats, seatMap, pendingRequests, lock, shouldContinue) [Test Case 1.1]
-   * 3 marks for correct loop structure (from 1 to totalSeats inclusive) [Test Case 1.2]
-   * 3 marks for correct seat creation and addition to both seats list and seatMap [Test Case 1.3]
+   * 3 marks for successful compilation of this constructor (awarded only if the constructor is correctly implemented completely and logically)
+   * 3 marks for correct initialization of data structures (seats, seatMap, pendingRequests, lock, shouldContinue) [Test Case 1.1]
+   * 4 marks for correct seat creation and addition to both seats list and seatMap [Test Case 1.2]
    */
   public TheaterBookingService(int totalSeats) {
     // Student implementation
@@ -153,206 +152,6 @@ public class TheaterBookingService {
   public boolean getShouldContinue() { return shouldContinue; }
   public void setShouldContinue(boolean shouldContinue) { this.shouldContinue = shouldContinue; }
 
-  /**
-   * Student Task 2: Request a booking for a seat
-   * 
-   * This method adds a booking request to the pending queue.
-   * - Validate that seatNumber is between 1 and total number of seats (inclusive)
-   * - If seatNumber is invalid, return false
-   * - Create a new BookingRequest with the given seatNumber and student, status should be PENDING
-   * - Add the request to the pendingRequests queue
-   * - Return true if the request was successfully added
-   * 
-   * Note: This method is NOT synchronized. Synchronization is handled in the calling run() method.
-   * 
-   * Expected Time for completion: 10 minutes
-   * [Total 8 marks]
-   * 2 marks for successful compilation of this method (awarded only if the method is correctly implemented completely and logically)
-   * 2 marks for correct validation of seat number [Test Case 2.1]
-   * 2 marks for correct creation of BookingRequest with PENDING status [Test Case 2.2]
-   * 2 marks for correct addition to pendingRequests queue [Test Case 2.3]
-   */
-  public boolean requestBooking(int seatNumber, Student student) {
-    // Student implementation
-    if (seatNumber < 1 || seatNumber > seats.size()) {
-      return false;
-    }
-    BookingRequest request = new BookingRequest(seatNumber, student);
-    pendingRequests.add(request);
-    return true;
-  }
-
-  /**
-   * Student Task 3: Cancel a booked seat
-   * 
-   * This method cancels a seat booking if it belongs to the requesting student.
-   * - Validate that seatNumber is between 1 and total number of seats (inclusive)
-   * - If seatNumber is invalid, return false
-   * - Get the seat from seatMap using seatNumber
-   * - Check if the seat status is BOOKED
-   * - Verify that the seat is booked by the given student (check bookedBy field)
-   * - If verification fails, return false
-   * - Update seat status to CANCELLED
-   * - Clear the bookedBy field (set to null)
-   * - Return true if cancellation was successful
-   * 
-   * Note: This method is NOT synchronized. Must be called from within synchronized(lock) block.
-   * The caller should call notifyAll() on the lock after this method if cancellation was successful.
-   * 
-   * Expected Time for completion: 12 minutes
-   * [Total 10 marks]
-   * 2 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
-   * 2 marks for correct validation of seat number [Test Case 3.1]
-   * 3 marks for correct verification of booking ownership [Test Case 3.2]
-   * 5 marks for correct status update and clearing bookedBy field [Test Case 3.3]
-   */
-  public boolean cancelBooking(int seatNumber, Student student) {
-    // Student implementation
-    if (seatNumber < 1 || seatNumber > seats.size()) {
-      return false;
-    }
-    Seat seat = seatMap.get(seatNumber);
-    if (seat == null) {
-      return false;
-    }
-    if (seat.getStatus() != SeatStatus.BOOKED) {
-      return false;
-    }
-    if (seat.getBookedBy() == null || !seat.getBookedBy().equals(student)) {
-      return false;
-    }
-    seat.setStatus(SeatStatus.CANCELLED);
-    seat.setBookedBy(null);
-    return true;
-  }
-
-  /**
-   * Student Task 4: Get seat availability status
-   * 
-   * This method returns the current status of a seat.
-   * - Validate that seatNumber is between 1 and total number of seats (inclusive)
-   * - If seatNumber is invalid, return null
-   * - Get the seat from seatMap using seatNumber
-   * - Return the seat's status (SeatStatus enum)
-   * 
-   * Note: This method is NOT synchronized. Synchronization is handled in the calling run() method.
-   * 
-   * Expected Time for completion: 7 minutes
-   * [Total 6 marks]
-   * 2 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
-   * 2 marks for correct validation of seat number [Test Case 4.1]
-   * 2 marks for correct retrieval and return of seat status [Test Case 4.2]
-   */
-  public SeatStatus getSeatAvailability(int seatNumber) {
-    // Student implementation
-    if (seatNumber < 1 || seatNumber > seats.size()) {
-      return null;
-    }
-    Seat seat = seatMap.get(seatNumber);
-    if (seat == null) {
-      return null;
-    }
-    return seat.getStatus();
-  }
-
-  /**
-   * Student Task 5: Approve a pending booking request
-   * 
-   * This method approves a pending booking request.
-   * - The request parameter should have PENDING status (caller should verify this)
-   * - Get the seat from seatMap using the request's seatNumber
-   * - Check if the seat status is AVAILABLE
-   * - If seat is not AVAILABLE, return false
-   * - Update seat status to BOOKED
-   * - Set seat's bookedBy field to the student from the request
-   * - Update the request status to APPROVED
-   * - Return true if approval was successful
-   * 
-   * Note: This method is NOT synchronized. Must be called from within synchronized(lock) block.
-   * The caller should call notifyAll() on the lock after this method if approval was successful.
-   * 
-   * Expected Time for completion: 15 minutes
-   * [Total 12 marks]
-   * 3 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
-   * 2 marks for correct parameter validation [Test Case 5.1]
-   * 2 marks for correct availability check [Test Case 5.2]
-   * 5 marks for correct status updates (seat and request) [Test Case 5.3]
-   */
-  public boolean approveBooking(BookingRequest request) {
-    // Student implementation
-    if (request == null || request.getStatus() != RequestStatus.PENDING) {
-      return false;
-    }
-    Seat seat = seatMap.get(request.getSeatNumber());
-    if (seat == null) {
-      return false;
-    }
-    if (seat.getStatus() != SeatStatus.AVAILABLE) {
-      return false;
-    }
-    seat.setStatus(SeatStatus.BOOKED);
-    seat.setBookedBy(request.getStudent());
-    request.setStatus(RequestStatus.APPROVED);
-    return true;
-  }
-
-  /**
-   * Student Task 6: Reject a pending booking request
-   * 
-   * This method rejects a pending booking request.
-   * - The request parameter should have PENDING status (caller should verify this)
-   * - Update the request status to REJECTED
-   * - Return true if rejection was successful
-   * 
-   * Note: This method is NOT synchronized. Must be called from within synchronized(lock) block.
-   * The caller should call notifyAll() on the lock after this method if rejection was successful.
-   * 
-   * Expected Time for completion: 7 minutes
-   * [Total 6 marks]
-   * 2 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
-   * 2 marks for correct parameter validation [Test Case 6.1]
-   * 2 marks for correct status update [Test Case 6.2]
-   */
-  public boolean rejectBooking(BookingRequest request) {
-    // Student implementation
-    if (request == null || request.getStatus() != RequestStatus.PENDING) {
-      return false;
-    }
-    request.setStatus(RequestStatus.REJECTED);
-    return true;
-  }
-
-  /**
-   * Student Task 7: Get booking request for a student and seat
-   * 
-   * This method finds and returns a booking request that matches the given seatNumber and student.
-   * - Iterate through the pendingRequests queue
-   * - Find a BookingRequest where:
-   *   - The seatNumber matches the given seatNumber
-   *   - The student matches the given student (use equals() method)
-   *   - The status is PENDING
-   * - Return the matching BookingRequest if found, otherwise return null
-   * 
-   * Note: This method is NOT synchronized. Synchronization is handled in the calling run() method.
-   * 
-   * Expected Time for completion: 7 minutes
-   * [Total 6 marks]
-   * 2 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
-   * 2 marks for correct iteration through pendingRequests queue [Test Case 7.1]
-   * 2 marks for correct matching logic (seatNumber, student, status) [Test Case 7.2]
-   */
-  public BookingRequest getBookingRequest(int seatNumber, Student student) {
-    // Student implementation
-    for (BookingRequest req : pendingRequests) {
-      if (req.getSeatNumber() == seatNumber && 
-          req.getStudent().equals(student) && 
-          req.getStatus() == RequestStatus.PENDING) {
-        return req;
-      }
-    }
-    return null;
-  }
-
   // ===== Thread Classes =====
 
   public static class StudentBookingThread implements Runnable {
@@ -367,48 +166,35 @@ public class TheaterBookingService {
     }
 
     /**
-     * Student Task 8: Implement student booking thread logic
+     * Student Task 2: Implement student booking thread logic
      * 
      * This method implements the run() method for a student thread that requests a seat booking.
-     * - Use synchronized(lock) block to wrap all operations (lock is obtained via service.getLock())
-     * - Call requestBooking() helper method with seatNumber and student (within synchronized block)
-     * - Call getBookingRequest() helper method to find the BookingRequest that matches this seatNumber and student
-     * - Wait for approval in a loop:
-     *   - While the request status is still PENDING, call lock.wait()
-   *   - Handle InterruptedException properly (you can print a message or break from loop)
-     * - After being notified, check the request status
-     * - Print the booking result: "Student [studentId] booking for seat [seatNumber]: [APPROVED/REJECTED]"
-     * 
-     * Expected Time for completion: 12 minutes
-     * [Total 10 marks]
-     * 2 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
-     * 2 marks for correct synchronized block usage [Test Case 8.1]
-     * 2 marks for correct helper method calls (requestBooking and getBookingRequest) [Test Case 8.2]
-     * 3 marks for correct wait() logic in loop with status checking [Test Case 8.3]
-     * 2 marks for correct exception handling [Test Case 8.4]
-     * 1 mark for correct output message [Test Case 8.5]
+     * - Use synchronized block to wrap all operations. Within the synchronized block, do the following:
+     *   - Create a new BookingRequest with the seatNumber and student
+     *   - Add the request to the pendingRequests queue
+     *   - While the request status is still PENDING, wait on the lock.
+     *   - Handle InterruptedException properly (you can print a message in the catch block) and continue the loop.
+     * Expected Time for completion: 15 minutes
+     * [Total 15 marks]
+     * 5 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
+     * 3 marks for correct synchronized block usage [Test Case 2.1]
+     * 3 marks for correct request creation and addition to pendingRequests queue [Test Case 2.2]
+     * 4 marks for correct wait() logic in loop with status checking and exception handling [Test Case 2.3]
      */
     public void run() {
       // Student implementation
       Object lock = service.getLock();
       synchronized (lock) {
-        service.requestBooking(seatNumber, student);
+        BookingRequest myRequest = new BookingRequest(seatNumber, student);
+        service.getPendingRequests().add(myRequest);
         
-        BookingRequest myRequest = service.getBookingRequest(seatNumber, student);
-        
-        if (myRequest != null) {
-          while (myRequest.getStatus() == RequestStatus.PENDING) {
-            try {
-              lock.wait();
-            } catch (InterruptedException e) {
-              System.out.println("Thread interrupted: " + e.getMessage());
-              break;
-            }
+        while (myRequest.getStatus() == RequestStatus.PENDING) {
+          try {
+            lock.wait();
+          } 
+          catch (InterruptedException e) {
+            System.out.println("Student booking thread interrupted: " + e.getMessage());
           }
-          
-          String result = myRequest.getStatus() == RequestStatus.APPROVED ? "APPROVED" : "REJECTED";
-          System.out.println("Student " + student.getStudentId() + 
-                           " booking for seat " + seatNumber + ": " + result);
         }
       }
     }
@@ -426,33 +212,28 @@ public class TheaterBookingService {
     }
 
     /**
-     * Student Task 9: Implement student cancellation thread logic
+     * Student Task 3: Implement student cancellation thread logic
      * 
      * This method implements the run() method for a student thread that cancels a seat booking.
-     * - Use synchronized(lock) block to wrap operations (lock is obtained via service.getLock())
-     * - Call cancelBooking() helper method with seatNumber and student (within synchronized block)
-     * - If cancellation was successful, call lock.notifyAll() to notify waiting threads
-     * - Print the cancellation result: "Student [studentId] cancellation for seat [seatNumber]: [SUCCESS/FAILED]"
-     *   (SUCCESS if cancelBooking returns true, FAILED otherwise)
+     * - Use synchronized block to wrap operations. Within the synchronized block, do the following:
+     *   - Get the seat from the seatMap.
+     *   - Set the seat status to AVAILABLE and the bookedBy field to null (so it can be rebooked)
+     *   - Notify all the waiting threads
      * 
-     * Expected Time for completion: 7 minutes
-     * [Total 6 marks]
-     * 2 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
-     * 2 marks for correct synchronized block usage [Test Case 9.1]
-     * 2 marks for correct helper method call, notifyAll() call, and result handling [Test Case 9.2]
-     * 1 mark for correct output message [Test Case 9.3]
+     * Expected Time for completion: 10 minutes
+     * [Total 10 marks]
+     * 3 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
+     * 3 marks for correct synchronized block usage [Test Case 3.1]
+     * 4 marks for correct seat status update, bookedBy field reset and notification to other threads [Test Case 3.2]
      */
     public void run() {
       // Student implementation
       Object lock = service.getLock();
       synchronized (lock) {
-        boolean success = service.cancelBooking(seatNumber, student);
-        if (success) {
-          lock.notifyAll();
-        }
-        String result = success ? "SUCCESS" : "FAILED";
-        System.out.println("Student " + student.getStudentId() + 
-                         " cancellation for seat " + seatNumber + ": " + result);
+        Seat seat = service.getSeatMap().get(seatNumber);
+        seat.setStatus(SeatStatus.AVAILABLE);
+        seat.setBookedBy(null);
+        lock.notifyAll();
       }
     }
   }
@@ -467,94 +248,80 @@ public class TheaterBookingService {
     }
 
     /**
-     * Student Task 9: Implement booking agent thread logic
+     * Student Task 4: Implement booking agent thread logic
      * 
      * This method implements the run() method for a booking agent thread that processes pending requests.
-     * - Loop while shouldContinue is true OR pendingRequests queue is not empty
-     *   (use service.getShouldContinue() and service.getPendingRequests().isEmpty())
-     * - Use synchronized(lock) block to wrap all operations inside the loop (lock is obtained via service.getLock())
-     * - Inside synchronized block:
-     *   - If pendingRequests is empty and shouldContinue is true, wait: lock.wait()
-     *   - Handle InterruptedException properly (you can print a message and break from loop)
-     *   - Process requests: Iterate through pendingRequests queue
-     *   - For each request with PENDING status:
-     *     - Get the seat availability using getSeatAvailability() helper method
-     *     - If seat is AVAILABLE, call approveBooking(request) helper method, then call lock.notifyAll()
-     *     - Otherwise, call rejectBooking(request) helper method, then call lock.notifyAll()
-     *   - After processing, break from the inner loop (to re-check the while condition)
-     * - Print: "Agent [agentId] finished processing"
+     * - Use synchronized block to wrap all operations.
+     * - Within the synchronized block, do the following:
+     *   - If pendingRequests is empty and shouldContinue is true, wait on the lock.
+     *   - Handle InterruptedException properly (you can print a message in the catch block) and continue the loop.
+     *   - Process requests: Iterate through pendingRequests queue and process each request with PENDING status
+     *     - Get the seat availability.
+     *     - If seat is AVAILABLE, set the seat status to BOOKED and the bookedBy field to the request's student, then set the request status to APPROVED
+     *     - Otherwise, set the request status to REJECTED and continue to the next request
+     *   - Notify all the waiting threads
+     *  - Wrap the synchronized block in a while loop that continues until shouldContinue is false and pendingRequests is empty
      * 
-     * Expected Time for completion: 18 minutes
-     * [Total 14 marks]
-     * 3 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
-     * 2 marks for correct loop structure [Test Case 9.1]
-     * 3 marks for correct synchronized block usage [Test Case 9.2]
-     * 3 marks for correct wait() logic when no requests [Test Case 9.3]
-     * 3 marks for correct request processing logic (approve/reject) [Test Case 9.4]
-     * 2 marks for correct exception handling [Test Case 9.5]
-     * 1 mark for correct output message [Test Case 9.6]
+     * Expected Time for completion: 15 minutes
+     * [Total 15 marks]
+     * 5 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
+     * 3 marks for correct synchronized block usage [Test Case 4.1]
+     * 3 marks for correct wait() logic [Test Case 4.2]
+     * 4 marks for correct request processing logic (approve/reject) [Test Case 4.3]
      */
     public void run() {
       // Student implementation
       Object lock = service.getLock();
       while (service.getShouldContinue() || !service.getPendingRequests().isEmpty()) {
         synchronized (lock) {
+          // Wait while queue is empty and we should continue
           while (service.getPendingRequests().isEmpty() && service.getShouldContinue()) {
             try {
               lock.wait();
             } catch (InterruptedException e) {
-              System.out.println("Agent thread interrupted: " + e.getMessage());
-              return;
+              System.out.println("Booking Agent thread interrupted: " + e.getMessage());
             }
           }
           
           // Process pending requests
-          Queue<BookingRequest> requests = service.getPendingRequests();
-          List<BookingRequest> toProcess = new ArrayList<>();
-          for (BookingRequest req : requests) {
-            if (req.getStatus() == RequestStatus.PENDING) {
-              toProcess.add(req);
+          Queue<BookingRequest> pendingQueue = service.getPendingRequests();
+          while (!pendingQueue.isEmpty()) {
+            BookingRequest req = pendingQueue.poll();
+            if (req == null) {
+              continue;
+            }
+            
+            // Process this PENDING request
+            Seat seat = service.getSeatMap().get(req.getSeatNumber());
+            SeatStatus availability = seat.getStatus();
+            if (availability == SeatStatus.AVAILABLE) {
+              seat.setStatus(SeatStatus.BOOKED);
+              seat.setBookedBy(req.getStudent());
+              req.setStatus(RequestStatus.APPROVED);
+            } else {
+              req.setStatus(RequestStatus.REJECTED);
             }
           }
           
-          for (BookingRequest req : toProcess) {
-            SeatStatus availability = service.getSeatAvailability(req.getSeatNumber());
-            if (availability == SeatStatus.AVAILABLE) {
-              if (service.approveBooking(req)) {
-                lock.notifyAll();
-              }
-            } else {
-              if (service.rejectBooking(req)) {
-                lock.notifyAll();
-              }
-            }
-          }
-        }
-        
-        // Small delay to prevent tight loop
-        try {
-          Thread.sleep(10);
-        } catch (InterruptedException e) {
-          break;
+          // Notify all waiting threads
+          lock.notifyAll();
         }
       }
       System.out.println("Agent " + agentId + " finished processing");
     }
-  }
+  } 
 
   // ===== Helper method for displaying theater status =====
   public void displayTheaterStatus() {
     System.out.println("\n=== Theater Status ===");
-    int available = 0, booked = 0, cancelled = 0;
+    int available = 0, booked = 0;
     for (Seat seat : seats) {
       if (seat.getStatus() == SeatStatus.AVAILABLE) available++;
       else if (seat.getStatus() == SeatStatus.BOOKED) booked++;
-      else if (seat.getStatus() == SeatStatus.CANCELLED) cancelled++;
     }
     System.out.println("Total Seats: " + seats.size());
     System.out.println("Available: " + available);
     System.out.println("Booked: " + booked);
-    System.out.println("Cancelled: " + cancelled);
     System.out.println("Pending Requests: " + pendingRequests.size());
   }
 
