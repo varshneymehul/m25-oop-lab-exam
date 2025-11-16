@@ -130,19 +130,7 @@ public class TheaterBookingService {
    * 4 marks for correct seat creation and addition to both seats list and seatMap [Test Case 1.2]
    */
   public TheaterBookingService(int totalSeats) {
-    // Student implementation
-    this.seats = new ArrayList<>();
-    this.seatMap = new HashMap<>();
-    this.pendingRequests = new LinkedList<>();
-    this.lock = new Object();
-    this.shouldContinue = true;
-
-    // Initialize all seats
-    for (int i = 1; i <= totalSeats; i++) {
-      Seat seat = new Seat(i);
-      seats.add(seat);
-      seatMap.put(i, seat);
-    }
+    //Write your code here
   }
 
   public List<Seat> getSeats() { return seats; }
@@ -172,8 +160,9 @@ public class TheaterBookingService {
      * - Use synchronized block to wrap all operations. Within the synchronized block, do the following:
      *   - Create a new BookingRequest with the seatNumber and student
      *   - Add the request to the pendingRequests queue
+     *   - Notify all the waiting threads (agents) that a new request is available
      *   - While the request status is still PENDING, wait on the lock.
-     *   - Handle InterruptedException properly (you can print a message in the catch block) and continue the loop.
+     *   - Handle InterruptedException properly.
      * Expected Time for completion: 15 minutes
      * [Total 15 marks]
      * 5 marks for successful compilation of this method (awarded only if the method is correctly implemented - logically)
@@ -182,21 +171,7 @@ public class TheaterBookingService {
      * 4 marks for correct wait() logic in loop with status checking and exception handling [Test Case 2.3]
      */
     public void run() {
-      // Student implementation
-      Object lock = service.getLock();
-      synchronized (lock) {
-        BookingRequest myRequest = new BookingRequest(seatNumber, student);
-        service.getPendingRequests().add(myRequest);
-        
-        while (myRequest.getStatus() == RequestStatus.PENDING) {
-          try {
-            lock.wait();
-          } 
-          catch (InterruptedException e) {
-            System.out.println("Student booking thread interrupted: " + e.getMessage());
-          }
-        }
-      }
+      //Write your code here
     }
   }
 
@@ -227,14 +202,8 @@ public class TheaterBookingService {
      * 4 marks for correct seat status update, bookedBy field reset and notification to other threads [Test Case 3.2]
      */
     public void run() {
-      // Student implementation
-      Object lock = service.getLock();
-      synchronized (lock) {
-        Seat seat = service.getSeatMap().get(seatNumber);
-        seat.setStatus(SeatStatus.AVAILABLE);
-        seat.setBookedBy(null);
-        lock.notifyAll();
-      }
+      //Write your code here
+      
     }
   }
 
@@ -254,7 +223,7 @@ public class TheaterBookingService {
      * - Use synchronized block to wrap all operations.
      * - Within the synchronized block, do the following:
      *   - If pendingRequests is empty and shouldContinue is true, wait on the lock.
-     *   - Handle InterruptedException properly (you can print a message in the catch block) and continue the loop.
+     *   - Handle InterruptedException properly.
      *   - Process requests: Iterate through pendingRequests queue and process each request with PENDING status
      *     - Get the seat availability.
      *     - If seat is AVAILABLE, set the seat status to BOOKED and the bookedBy field to the request's student, then set the request status to APPROVED
@@ -270,44 +239,7 @@ public class TheaterBookingService {
      * 4 marks for correct request processing logic (approve/reject) [Test Case 4.3]
      */
     public void run() {
-      // Student implementation
-      Object lock = service.getLock();
-      while (service.getShouldContinue() || !service.getPendingRequests().isEmpty()) {
-        synchronized (lock) {
-          // Wait while queue is empty and we should continue
-          while (service.getPendingRequests().isEmpty() && service.getShouldContinue()) {
-            try {
-              lock.wait();
-            } catch (InterruptedException e) {
-              System.out.println("Booking Agent thread interrupted: " + e.getMessage());
-            }
-          }
-          
-          // Process pending requests
-          Queue<BookingRequest> pendingQueue = service.getPendingRequests();
-          while (!pendingQueue.isEmpty()) {
-            BookingRequest req = pendingQueue.poll();
-            if (req == null) {
-              continue;
-            }
-            
-            // Process this PENDING request
-            Seat seat = service.getSeatMap().get(req.getSeatNumber());
-            SeatStatus availability = seat.getStatus();
-            if (availability == SeatStatus.AVAILABLE) {
-              seat.setStatus(SeatStatus.BOOKED);
-              seat.setBookedBy(req.getStudent());
-              req.setStatus(RequestStatus.APPROVED);
-            } else {
-              req.setStatus(RequestStatus.REJECTED);
-            }
-          }
-          
-          // Notify all waiting threads
-          lock.notifyAll();
-        }
-      }
-      System.out.println("Agent " + agentId + " finished processing");
+      //Write your code here
     }
   } 
 
@@ -337,20 +269,24 @@ public class TheaterBookingService {
     System.out.println("=== Starting Theater Booking System ===\n");
 
     // Create booking agent threads
+    System.out.println("[Main] Creating agent threads...");
     Thread agent1 = new Thread(new BookingAgentThread(service, "Agent1"));
     Thread agent2 = new Thread(new BookingAgentThread(service, "Agent2"));
 
     // Create student booking threads
+    System.out.println("[Main] Creating student booking threads...");
     Thread t1 = new Thread(new StudentBookingThread(service, s1, 1));
     Thread t2 = new Thread(new StudentBookingThread(service, s2, 2));
     Thread t3 = new Thread(new StudentBookingThread(service, s3, 1)); // Same seat as t1
     Thread t4 = new Thread(new StudentBookingThread(service, s1, 5));
 
     // Start agent threads first
+    System.out.println("[Main] Starting agent threads...");
     agent1.start();
     agent2.start();
 
     // Small delay to let agents start
+    System.out.println("[Main] Waiting 100ms for agents to start...");
     try {
       Thread.sleep(100);
     } catch (InterruptedException e) {
@@ -358,34 +294,47 @@ public class TheaterBookingService {
     }
 
     // Start student booking threads
+    System.out.println("[Main] Starting student booking threads...");
     t1.start();
     t2.start();
     t3.start();
     t4.start();
 
     // Wait for booking threads to complete
+    System.out.println("[Main] Waiting for student booking threads to complete...");
     try {
       t1.join();
+      System.out.println("[Main] Thread t1 (Alice, seat 1) completed");
       t2.join();
+      System.out.println("[Main] Thread t2 (Bob, seat 2) completed");
       t3.join();
+      System.out.println("[Main] Thread t3 (Charlie, seat 1) completed");
       t4.join();
+      System.out.println("[Main] Thread t4 (Alice, seat 5) completed");
     } catch (InterruptedException e) {
       e.printStackTrace();
     }
+    System.out.println("[Main] All student booking threads completed");
 
     // Stop agent threads
+    System.out.println("[Main] Stopping agent threads (setting shouldContinue=false)...");
     service.setShouldContinue(false);
     synchronized (service.getLock()) {
+      System.out.println("[Main] Notifying all threads to wake up agents...");
       service.getLock().notifyAll();
     }
 
     // Wait for agent threads to complete
+    System.out.println("[Main] Waiting for agent threads to complete...");
     try {
       agent1.join();
+      System.out.println("[Main] Agent1 thread completed");
       agent2.join();
+      System.out.println("[Main] Agent2 thread completed");
     } catch (InterruptedException e) {
       e.printStackTrace();
     }
+    System.out.println("[Main] All agent threads completed");
 
     // Test cancellation
     System.out.println("\n=== Testing Cancellation ===");
@@ -393,6 +342,7 @@ public class TheaterBookingService {
     cancel1.start();
     try {
       cancel1.join();
+      System.out.println("[Main] Cancellation thread completed");
     } catch (InterruptedException e) {
       e.printStackTrace();
     }
